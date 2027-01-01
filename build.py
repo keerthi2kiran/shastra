@@ -159,7 +159,7 @@ page('index.html', 'ಶಾಸ್ತ್ರಗ್ರಂಥಗಳು',
      f'''<h1 class="hide">ಶಾಸ್ತ್ರಗ್ರಂಥಗಳು</h1>
 <div class="books">
 <a class="book" href="natyashastra/index.html"><p class="open">ಪ್ರಣಮ್ಯ ಶಿರಸಾ ದೇವೌ ಪಿತಾಮಹಮಹೇಶ್ವರೌ ।<br>ನಾಟ್ಯಶಾಸ್ತ್ರಂ ಪ್ರವಕ್ಷ್ಯಾಮಿ ಬ್ರಹ್ಮಣಾ ಯದುದಾಹೃತಮ್ ॥</p><h2>ನಾಟ್ಯಶಾಸ್ತ್ರ</h2><p>ಭರತಮುನಿ</p><p class="fact">{len(counts)} ಅಧ್ಯಾಯಗಳು, {sum(counts.values()):,} ಶ್ಲೋಕಗಳು</p></a>
-<a class="book two" href="ratnakara/index.html"><p class="open">ಬ್ರಹ್ಮಗ್ರಂಥಿಜಮಾರುತಾನುಗತಿನಾ ಚಿತ್ತೇನ ಹೃತ್ಪಂಕಜೇ<br>ಸೂರೀಣಾಮನುರಂಜಕಃ ಶ್ರುತಿಪದಂ ಯೋಽಯಂ ಸ್ವಯಂ ರಾಜತೇ ।<br>ಯಸ್ಮಾದ್ ಗ್ರಾಮವಿಭಾಗವರ್ಣರಚನಾಽಲಂಕಾರಜಾತಿಕ್ರಮೋ<br>ವಂದೇ ನಾದತನುಂ ತಮುದ್ಧುರಜಗದ್ಗೀತಂ ಮುದೇ ಶಂಕರಮ್ ॥</p><h2>ಸಂಗೀತರತ್ನಾಕರ</h2><p>ಶಾರ್ಙ್ಗದೇವ</p><p class="fact">7 ಅಧ್ಯಾಯಗಳು. ಅಧ್ಯಾಯ 1 ಮತ್ತು 2 ರ ಕನ್ನಡ ಅನುವಾದ, ಉಳಿದವು ಶೀಘ್ರದಲ್ಲೇ</p></a>
+<a class="book two" href="ratnakara/index.html"><p class="open">ಬ್ರಹ್ಮಗ್ರಂಥಿಜಮಾರುತಾನುಗತಿನಾ ಚಿತ್ತೇನ ಹೃತ್ಪಂಕಜೇ<br>ಸೂರೀಣಾಮನುರಂಜಕಃ ಶ್ರುತಿಪದಂ ಯೋಽಯಂ ಸ್ವಯಂ ರಾಜತೇ ।<br>ಯಸ್ಮಾದ್ ಗ್ರಾಮವಿಭಾಗವರ್ಣರಚನಾಽಲಂಕಾರಜಾತಿಕ್ರಮೋ<br>ವಂದೇ ನಾದತನುಂ ತಮುದ್ಧುರಜಗದ್ಗೀತಂ ಮುದೇ ಶಂಕರಮ್ ॥</p><h2>ಸಂಗೀತರತ್ನಾಕರ</h2><p>ಶಾರ್ಙ್ಗದೇವ</p><p class="fact">7 ಅಧ್ಯಾಯಗಳು. ಅಧ್ಯಾಯ 1 ರಿಂದ 4 ರ ಕನ್ನಡ ಅನುವಾದ, ಉಳಿದವು ಶೀಘ್ರದಲ್ಲೇ</p></a>
 </div>
 ''' + box.format(r='', k=0), 'ಸಂಗೀತ ಮತ್ತು ನಾಟ್ಯದ ಶಾಸ್ತ್ರಗ್ರಂಥಗಳು ಕನ್ನಡದಲ್ಲಿ.')
 RN = ratnakara.CHAPTERS
@@ -169,23 +169,24 @@ rows, old = '', (0, '')
 for c in range(1, 8):
     mine = [p for p in rparts if p['ch'] == c]
     rows += f'<section><h2>ಅಧ್ಯಾಯ {c}: {RN[c-1]}' + ('' if mine else ' <i>ಶೀಘ್ರದಲ್ಲೇ</i>') + '</h2>\n'
-    sec = ''
+    sec = None
     for p in mine:
         if p['sec'] != sec:
-            rows += ('</ol>' if sec else '') + f'<h3>{esc(p["sec"])}</h3><ol>\n'; sec = p['sec']
-        t = '; '.join(p['topics'][:4]) + (' …' if len(p['topics']) > 4 else '')
+            rows += ('</ol>' if sec else '') + (f'<h3>{esc(p["sec"])}</h3>' if p['sec'] else '') + '<ol>\n'; sec = p['sec']
+        show = [x for k, x in enumerate(p['topics']) if k < 4 or x.startswith('ಪ್ರಕರಣ')]
+        t = '; '.join(show) + (' …' if len(p['topics']) > len(show) else '')
         rows += f'<li><a href="{p["id"]}.html"><span><strong>{esc(p["part"] or "ಪೂರ್ತಿ ಪ್ರಕರಣ")}</strong>{esc(t)}</span></a></li>\n'
-    rows += ('</ol>' if sec else '') + '</section>\n'
+    rows += ('</ol>' if mine else '') + '</section>\n'
 page('ratnakara/index.html', 'ಸಂಗೀತರತ್ನಾಕರ',
      f'<div class="top"><h1>ಸಂಗೀತರತ್ನಾಕರ</h1><p>ಶಾರ್ಙ್ಗದೇವ ವಿರಚಿತ. {NOTE}</p></div>\n<div class="toc">\n{rows}</div>\n',
      'ಶಾರ್ಙ್ಗದೇವನ ಸಂಗೀತರತ್ನಾಕರದ ಕನ್ನಡ ಅನುವಾದ.')
 rnames = {}
 for j, p in enumerate(rparts):
-    label = f'ರತ್ನಾಕರ {p["ch"]}: {p["sec"].split(":")[-1].strip()}' + (f', {p["part"]}' if p['part'] else '')
+    label = f'ರತ್ನಾಕರ {p["ch"]}: {p["name"]}' + (f', {p["part"]}' if p['part'] else '')
     rnames['r' + p['id']] = label
     search.extend(['r' + p['id'], i, t] for i, t in p['rows'])
-    def nb(q, cls, lab): return f'<a class="{cls}" href="{q["id"]}.html"><small>{lab}</small>{esc(q["sec"].split(":")[-1].strip())}{", " + esc(q["part"]) if q["part"] else ""}</a>'
-    foot = '<nav class="next">' + (nb(rparts[j-1], 'prev', 'ಹಿಂದಿನದು') if j else '<span></span>') + (nb(rparts[j+1], 'nxt', 'ಮುಂದಿನದು') if j + 1 < len(rparts) else '<span class="nxt">ಅಧ್ಯಾಯ 3: ಶೀಘ್ರದಲ್ಲೇ</span>') + '</nav>\n'
+    def nb(q, cls, lab): return f'<a class="{cls}" href="{q["id"]}.html"><small>{lab}</small>{esc(q["name"])}{", " + esc(q["part"]) if q["part"] else ""}</a>'
+    foot = '<nav class="next">' + (nb(rparts[j-1], 'prev', 'ಹಿಂದಿನದು') if j else '<span></span>') + (nb(rparts[j+1], 'nxt', 'ಮುಂದಿನದು') if j + 1 < len(rparts) else '<span class="nxt">ಅಧ್ಯಾಯ 5: ಶೀಘ್ರದಲ್ಲೇ</span>') + '</nav>\n'
     tools = ('<div class="tools"><a href="index.html">ಪರಿವಿಡಿ</a><span class="size"><button type="button" data-size="-1" aria-label="ಅಕ್ಷರ ಚಿಕ್ಕದು">ಅ−</button>'
              '<button type="button" data-size="1" aria-label="ಅಕ್ಷರ ದೊಡ್ಡದು">ಅ+</button></span></div>\n')
     page(f'ratnakara/{p["id"]}.html', f'{label} · ಸಂಗೀತರತ್ನಾಕರ', f'{tools}<article class="rat">\n{p["body"]}\n<p class="key">{NOTE}</p>\n</article>\n{foot}', f'ಸಂಗೀತರತ್ನಾಕರ ಕನ್ನಡ ಅನುವಾದ: {label}.', ' class="read"')
@@ -202,7 +203,7 @@ def write(folder, extra_for):
     (out / 'search.json').write_text(json.dumps({'names': {**{n: c[0] for n, c in CHAPTERS.items()}, **rnames}, 'v': search}, ensure_ascii=False, separators=(',', ':')).replace('],[', '],\n['), encoding='utf-8')
 write('docs', lambda p: '')
 (HERE / 'docs/CNAME').write_text('shastra.rasarnava.org\n', encoding='utf-8'); (HERE / 'docs/.nojekyll').write_text('', encoding='utf-8')
-SEARCH = '<meta name="claude:search" content="A reading site in Kannada for old treatises on music and theatre. It holds the Natyashastra in Kannada script, chapter by chapter with a link for every verse, a Kannada translation of the first two chapters of the Sangita Ratnakara, search in Kannada or English letters, and light and dark colours. Also called: Shastra books, Natya Shastra in Kannada.">\n'
+SEARCH = '<meta name="claude:search" content="A reading site in Kannada for old treatises on music and theatre. It holds the Natyashastra in Kannada script, chapter by chapter with a link for every verse, a Kannada translation of the first four chapters of the Sangita Ratnakara, search in Kannada or English letters, and light and dark colours. Also called: Shastra books, Natya Shastra in Kannada.">\n'
 write('preview', lambda p: '<script src="preview.js" defer></script>\n' if p == 'index.html' else '')
 i = HERE / 'preview/index.html'
 i.write_text(i.read_text(encoding='utf-8').replace('</title>\n', '</title>\n' + SEARCH, 1), encoding='utf-8')

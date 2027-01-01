@@ -15,7 +15,8 @@ def load():
         m = re.sub(r'<p class="key">.*?</p>', '', m, count=1, flags=re.S)
         m = re.sub(r'<details>.*?</details>', '', m, flags=re.S)
         subs = [text(x) for x in re.findall('<p class="sub">(.*?)</p>', m)]
-        sec = next(x for x in subs if x.startswith('ಪ್ರಕರಣ')).split(' · ')[0]
+        # chapters 3 and 4 are divided into our own parts only: a ಪ್ರಕರಣ can begin in the middle of one
+        sec = '' if f.stem[0] in '34' else next(x for x in subs if x.startswith('ಪ್ರಕರಣ')).split(' · ')[0]
         if f.stem.startswith('2-2'): sec = 'ಪ್ರಕರಣ 2: ರಾಗಾಂಗ ಮೊದಲಾದವುಗಳ ನಿರ್ಣಯ'
         part = next((x for x in subs if x.startswith('ಭಾಗ')), '')
         topics = [text(x) for x in re.findall('<h2[^>]*>(.*?)</h2>', m, re.S)]
@@ -27,5 +28,5 @@ def load():
             if len(t) > 12 and 'class="sub"' not in attrs: rows.append([i, t])
             return f'<{tag}{attrs}>{body}</{tag}>'
         m = re.sub(r'<(p|li)((?: [^>]*)?)>(.*?)</\1>', number, m, flags=re.S)
-        parts.append(dict(id=f.stem, ch=int(f.stem[0]), sec=sec, part=part, topics=topics, body=m, rows=rows))
+        parts.append(dict(id=f.stem, ch=int(f.stem[0]), sec=sec, name=sec.split(':')[-1].strip() or CHAPTERS[int(f.stem[0]) - 1], part=part, topics=topics, body=m, rows=rows))
     return parts, questions
