@@ -102,6 +102,7 @@ HEAD = '''<!DOCTYPE html>
 <main{attr}>
 '''
 FOOT = '''</main>
+<footer><a href="https://rasarnava.org/">ರಸಾರ್ಣವ · rasarnava.org</a></footer>
 </body>
 </html>
 '''
@@ -158,7 +159,7 @@ page('index.html', 'ಶಾಸ್ತ್ರಗ್ರಂಥಗಳು',
      f'''<h1 class="hide">ಶಾಸ್ತ್ರಗ್ರಂಥಗಳು</h1>
 <div class="books">
 <a class="book" href="natyashastra/index.html"><p class="open">ಪ್ರಣಮ್ಯ ಶಿರಸಾ ದೇವೌ ಪಿತಾಮಹಮಹೇಶ್ವರೌ ।<br>ನಾಟ್ಯಶಾಸ್ತ್ರಂ ಪ್ರವಕ್ಷ್ಯಾಮಿ ಬ್ರಹ್ಮಣಾ ಯದುದಾಹೃತಮ್ ॥</p><h2>ನಾಟ್ಯಶಾಸ್ತ್ರ</h2><p>ಭರತಮುನಿ</p><p class="fact">{len(counts)} ಅಧ್ಯಾಯಗಳು, {sum(counts.values()):,} ಶ್ಲೋಕಗಳು</p></a>
-<a class="book two" href="ratnakara/index.html"><h2>ಸಂಗೀತರತ್ನಾಕರ</h2><p>ಶಾರ್ಙ್ಗದೇವ</p><p class="fact">ಕನ್ನಡ ಅನುವಾದ. ಅಧ್ಯಾಯ 1 ಮತ್ತು 2, ಉಳಿದವು ಶೀಘ್ರದಲ್ಲೇ</p></a>
+<a class="book two" href="ratnakara/index.html"><p class="open">ಬ್ರಹ್ಮಗ್ರಂಥಿಜಮಾರುತಾನುಗತಿನಾ ಚಿತ್ತೇನ ಹೃತ್ಪಂಕಜೇ<br>ಸೂರೀಣಾಮನುರಂಜಕಃ ಶ್ರುತಿಪದಂ ಯೋಽಯಂ ಸ್ವಯಂ ರಾಜತೇ ।<br>ಯಸ್ಮಾದ್ ಗ್ರಾಮವಿಭಾಗವರ್ಣರಚನಾಽಲಂಕಾರಜಾತಿಕ್ರಮೋ<br>ವಂದೇ ನಾದತನುಂ ತಮುದ್ಧುರಜಗದ್ಗೀತಂ ಮುದೇ ಶಂಕರಮ್ ॥</p><h2>ಸಂಗೀತರತ್ನಾಕರ</h2><p>ಶಾರ್ಙ್ಗದೇವ</p><p class="fact">7 ಅಧ್ಯಾಯಗಳು. ಅಧ್ಯಾಯ 1 ಮತ್ತು 2 ರ ಕನ್ನಡ ಅನುವಾದ, ಉಳಿದವು ಶೀಘ್ರದಲ್ಲೇ</p></a>
 </div>
 ''' + box.format(r='', k=0), 'ಸಂಗೀತ ಮತ್ತು ನಾಟ್ಯದ ಶಾಸ್ತ್ರಗ್ರಂಥಗಳು ಕನ್ನಡದಲ್ಲಿ.')
 RN = ratnakara.CHAPTERS
