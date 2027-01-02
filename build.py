@@ -166,23 +166,23 @@ RN = ratnakara.CHAPTERS
 NOTE = 'ಇಂಗ್ಲಿಷ್ ಅನುವಾದದಿಂದ ಮಾಡಿದ ಕನ್ನಡ ಅನುವಾದ. ಇದರ ಪರಿಶೀಲನೆ ಇನ್ನೂ ಬಾಕಿ ಇದೆ.'
 rparts, questions = ratnakara.load()
 rows, old = '', (0, '')
-for c in range(1, 8):
+for c in range(8):       # 0: the opening pages
     mine = [p for p in rparts if p['ch'] == c]
-    rows += f'<section><h2>ಅಧ್ಯಾಯ {c}: {RN[c-1]}' + ('' if mine else ' <i>ಶೀಘ್ರದಲ್ಲೇ</i>') + '</h2>\n'
+    rows += f'<section><h2>' + (f'ಅಧ್ಯಾಯ {c}: {RN[c-1]}' if c else 'ಪ್ರಾರಂಭದ ಮಾತುಗಳು') + ('' if mine else ' <i>ಶೀಘ್ರದಲ್ಲೇ</i>') + '</h2>\n'
     sec = None
     for p in mine:
         if p['sec'] != sec:
             rows += ('</ol>' if sec else '') + (f'<h3>{esc(p["sec"])}</h3>' if p['sec'] else '') + '<ol>\n'; sec = p['sec']
         show = [x for k, x in enumerate(p['topics']) if k < 4 or x.startswith('ಪ್ರಕರಣ')]
         t = '; '.join(show) + (' …' if len(p['topics']) > len(show) else '')
-        rows += f'<li><a href="{p["id"]}.html"><span><strong>{esc(p["part"] or "ಪೂರ್ತಿ ಪ್ರಕರಣ")}</strong>{esc(t)}</span></a></li>\n'
+        rows += f'<li><a href="{p["id"]}.html"><span><strong>{esc(p["show"])}</strong>{esc(t)}</span></a></li>\n'
     rows += ('</ol>' if mine else '') + '</section>\n'
 page('ratnakara/index.html', 'ಸಂಗೀತರತ್ನಾಕರ',
      f'<div class="top"><h1>ಸಂಗೀತರತ್ನಾಕರ</h1><p>ಶಾರ್ಙ್ಗದೇವ ವಿರಚಿತ. {NOTE}</p></div>\n<div class="toc">\n{rows}</div>\n',
      'ಶಾರ್ಙ್ಗದೇವನ ಸಂಗೀತರತ್ನಾಕರದ ಕನ್ನಡ ಅನುವಾದ.')
 rnames = {}
 for j, p in enumerate(rparts):
-    label = f'ರತ್ನಾಕರ {p["ch"]}: {p["name"]}' + (f', {p["part"]}' if p['part'] else '')
+    label = p['label']
     rnames['r' + p['id']] = label
     search.extend(['r' + p['id'], i, t] for i, t in p['rows'])
     def nb(q, cls, lab): return f'<a class="{cls}" href="{q["id"]}.html"><small>{lab}</small>{esc(q["name"])}{", " + esc(q["part"]) if q["part"] else ""}</a>'

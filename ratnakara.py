@@ -8,7 +8,8 @@ text = lambda x: re.sub(r'\s+', ' ', html.unescape(re.sub('<.*?>', '', x.replace
 
 def load():
     parts, questions = [], 0
-    for f in sorted((HERE / 'source/ratnakara').glob('*.html')):
+    # the opening pages (1-0a, 1-0b, 2-0) come first, the appendices (1-a1...) after chapter 1
+    for f in sorted((HERE / 'source/ratnakara').glob('*.html'), key=lambda f: ('-0' not in f.stem, f.stem)):
         m = f.read_text(encoding='utf-8'); m = m[m.index('<main>') + 6:m.index('</main>')]
         # for readers: no questions to the reviewer, no scans
         m, n = re.subn(r'<div class="q">.*?</div>', '', m, flags=re.S); questions += n
@@ -16,9 +17,14 @@ def load():
         m = re.sub(r'<details>.*?</details>', '', m, flags=re.S)
         subs = [text(x) for x in re.findall('<p class="sub">(.*?)</p>', m)]
         # chapters 3 and 4 are divided into our own parts only: a ಪ್ರಕರಣ can begin in the middle of one
-        sec = '' if f.stem[0] in '34' else next(x for x in subs if x.startswith('ಪ್ರಕರಣ')).split(' · ')[0]
+        front, app = '-0' in f.stem, '-a' in f.stem
+        sec = 'ಅನುಬಂಧಗಳು' if app else '' if front or f.stem[0] in '34' else next(x for x in subs if x.startswith('ಪ್ರಕರಣ')).split(' · ')[0]
         if f.stem.startswith('2-2'): sec = 'ಪ್ರಕರಣ 2: ರಾಗಾಂಗ ಮೊದಲಾದವುಗಳ ನಿರ್ಣಯ'
         part = next((x for x in subs if x.startswith('ಭಾಗ')), '')
+        ch = 0 if front else int(f.stem[0])
+        name = subs[0] if front or app else sec.split(':')[-1].strip() or CHAPTERS[ch - 1]
+        show = name if front or app else part or 'ಪೂರ್ತಿ ಪ್ರಕರಣ'
+        label = 'ರತ್ನಾಕರ' + ('' if front or app else f' {ch}') + f': {name}' + (f', {part}' if part else '')
         topics = [text(x) for x in re.findall('<h2[^>]*>(.*?)</h2>', m, re.S)]
         rows, k = [], [0]
         def number(mo):        # every paragraph gets an id, so that search can open it
@@ -28,5 +34,5 @@ def load():
             if len(t) > 12 and 'class="sub"' not in attrs: rows.append([i, t])
             return f'<{tag}{attrs}>{body}</{tag}>'
         m = re.sub(r'<(p|li)((?: [^>]*)?)>(.*?)</\1>', number, m, flags=re.S)
-        parts.append(dict(id=f.stem, ch=int(f.stem[0]), sec=sec, name=sec.split(':')[-1].strip() or CHAPTERS[int(f.stem[0]) - 1], part=part, topics=topics, body=m, rows=rows))
+        parts.append(dict(id=f.stem, ch=ch, sec=sec, name=name, show=show, label=label, part=part, topics=topics, body=m, rows=rows))
     return parts, questions
